@@ -5,7 +5,6 @@ import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/ui/badge";
 import type {
   PrintCostingLog,
-  PrintJob,
   PrintJobEvent,
   PrintJobWithCosts,
 } from "@/lib/types";
@@ -136,7 +135,7 @@ export default async function JobDetailPage({ params }: PageProps) {
           <Text>Across {costings.length} print run(s)</Text>
           <BarList
             data={inkBars}
-            valueFormatter={(v) => currency(v)}
+            valueFormatter={(v: number) => currency(v)}
             className="mt-4"
           />
         </Card>
