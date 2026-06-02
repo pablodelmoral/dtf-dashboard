@@ -5,15 +5,11 @@ interface Props {
   jobs: PrintJobWithCosts[];
 }
 
-function startOfDay(d: Date) {
-  const x = new Date(d);
-  x.setHours(0, 0, 0, 0);
-  return x;
-}
-
-function startOfMonth(d: Date) {
-  const x = new Date(d.getFullYear(), d.getMonth(), 1);
-  return x;
+function daysAgo(n: number) {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - n);
+  return d;
 }
 
 function currency(n: number) {
@@ -21,40 +17,35 @@ function currency(n: number) {
 }
 
 export function MetricCards({ jobs }: Props) {
-  const now = new Date();
-  const today = startOfDay(now);
-  const monthStart = startOfMonth(now);
+  const today = daysAgo(0);
+  const last7 = daysAgo(7);
+  const last30 = daysAgo(30);
 
-  const todayJobs = jobs.filter(
-    (j) => j.first_printed_at && new Date(j.first_printed_at) >= today,
-  );
-  const monthJobs = jobs.filter(
-    (j) => j.first_printed_at && new Date(j.first_printed_at) >= monthStart,
-  );
+  const printed = jobs.filter((j) => j.first_printed_at);
+  const todayJobs  = printed.filter((j) => new Date(j.first_printed_at!) >= today);
+  const last7Jobs  = printed.filter((j) => new Date(j.first_printed_at!) >= last7);
+  const last30Jobs = printed.filter((j) => new Date(j.first_printed_at!) >= last30);
 
-  const todaySpend = todayJobs.reduce(
-    (s, j) => s + Number(j.total_materials_spent ?? 0),
-    0,
-  );
-  const monthSpend = monthJobs.reduce(
-    (s, j) => s + Number(j.total_materials_spent ?? 0),
-    0,
-  );
+  const sumMaterials = (xs: PrintJobWithCosts[]) =>
+    xs.reduce((s, j) => s + Number(j.total_materials_spent ?? 0), 0);
 
-  const reprintCount = monthJobs.filter((j) => j.status === "reprinted").length;
-  const avgPerJob =
-    monthJobs.length > 0 ? monthSpend / monthJobs.length : 0;
+  const todaySpend  = sumMaterials(todayJobs);
+  const last7Spend  = sumMaterials(last7Jobs);
+  const last30Spend = sumMaterials(last30Jobs);
 
-  const monthInkWhite = monthJobs.reduce(
+  const reprintCount = last30Jobs.filter((j) => j.status === "reprinted").length;
+  const avgPerJob = last30Jobs.length > 0 ? last30Spend / last30Jobs.length : 0;
+
+  const last30InkWhite = last30Jobs.reduce(
     (s, j) => s + Number(j.total_white_ink_cost ?? 0),
     0,
   );
-  const monthInkTotal = monthJobs.reduce(
+  const last30InkTotal = last30Jobs.reduce(
     (s, j) => s + Number(j.total_ink_cost ?? 0),
     0,
   );
   const whiteShare =
-    monthInkTotal > 0 ? (monthInkWhite / monthInkTotal) * 100 : 0;
+    last30InkTotal > 0 ? (last30InkWhite / last30InkTotal) * 100 : 0;
 
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -64,21 +55,22 @@ export function MetricCards({ jobs }: Props) {
         <Text className="mt-1">{currency(todaySpend)} spent</Text>
       </Card>
       <Card>
-        <Text>This month</Text>
-        <Metric>{monthJobs.length}</Metric>
-        <Text className="mt-1">{currency(monthSpend)} spent</Text>
+        <Text>Last 7 days</Text>
+        <Metric>{last7Jobs.length}</Metric>
+        <Text className="mt-1">{currency(last7Spend)} spent</Text>
       </Card>
       <Card>
-        <Text>Avg / job (mo)</Text>
-        <Metric>{currency(avgPerJob)}</Metric>
+        <Text>Last 30 days</Text>
+        <Metric>{last30Jobs.length}</Metric>
         <Text className="mt-1">
-          {reprintCount} reprint{reprintCount === 1 ? "" : "s"}
+          {currency(avgPerJob)} avg · {reprintCount} reprint
+          {reprintCount === 1 ? "" : "s"}
         </Text>
       </Card>
       <Card>
-        <Text>White ink share (mo)</Text>
+        <Text>White ink share (30d)</Text>
         <Metric>{whiteShare.toFixed(1)}%</Metric>
-        <Text className="mt-1">of {currency(monthInkTotal)} ink</Text>
+        <Text className="mt-1">of {currency(last30InkTotal)} ink</Text>
       </Card>
     </div>
   );
