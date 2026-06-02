@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { Card, Title, Text, BarList } from "@tremor/react";
 import { createClient } from "@/lib/supabase/server";
 import { StatusBadge } from "@/components/ui/badge";
+import { InkCostChart } from "@/components/ink-cost-chart";
 import type {
   PrintCostingLog,
   PrintJobEvent,
@@ -130,15 +130,7 @@ export default async function JobDetailPage({ params }: PageProps) {
       </div>
 
       {inkBars.length > 0 && (
-        <Card>
-          <Title>Ink cost by color (lifetime)</Title>
-          <Text>Across {costings.length} print run(s)</Text>
-          <BarList
-            data={inkBars}
-            valueFormatter={(v: number) => currency(v)}
-            className="mt-4"
-          />
-        </Card>
+        <InkCostChart bars={inkBars} runCount={costings.length} />
       )}
 
       <section>
