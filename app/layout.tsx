@@ -15,7 +15,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased">
         <div className="mx-auto max-w-7xl px-6 py-8">
-          <header className="mb-8 flex items-center justify-between">
+          <header className="mb-8 flex items-end justify-between">
             <div>
               <h1 className="text-2xl font-semibold tracking-tight">
                 DTF Job Tracker
@@ -24,6 +24,14 @@ export default function RootLayout({
                 Sérigraphie Express · Live press log
               </p>
             </div>
+            <nav className="flex gap-4 text-sm">
+              <a href="/" className="text-gray-700 hover:text-gray-900">
+                Jobs
+              </a>
+              <a href="/inventory" className="text-gray-700 hover:text-gray-900">
+                Inventory
+              </a>
+            </nav>
           </header>
           {children}
         </div>

@@ -65,3 +65,45 @@ export interface PrintJobEvent {
   notes: string | null;
   created_at: string;
 }
+
+export type ConsumableType = "ink" | "film" | "surface_treatment" | "other";
+
+export interface Consumable {
+  id: string;
+  name: string;
+  consumable_type: ConsumableType;
+  ink_color: string | null;
+  unit: string;
+  current_stock: number;       // baseline measurement (set when refill or manual edit)
+  reorder_at: number;
+  unit_cost: number | null;
+  lead_time_days: number;
+  supplier: string | null;
+  notes: string | null;
+  active: boolean;
+  waste_multiplier: number;    // applied to RIP-derived burn
+  baseline_set_at: string;     // when current_stock was last set
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ConsumableForecast extends Consumable {
+  daily_burn: number;                       // 30-day, waste-multiplier applied
+  daily_burn_7d: number;                    // 7-day, waste-multiplier applied
+  effective_stock: number;                  // current_stock - consumption since baseline (waste-adjusted)
+  raw_consumed_since_baseline: number;      // raw RIP consumption (no multiplier)
+}
+
+export interface ConsumableRefill {
+  id: string;
+  consumable_id: string;
+  refilled_at: string;
+  quantity_added: number;
+  level_before: number | null;
+  level_after: number;
+  rip_predicted_consumption: number | null;
+  actual_consumption: number | null;
+  implied_waste_multiplier: number | null;
+  notes: string | null;
+  created_at: string;
+}
