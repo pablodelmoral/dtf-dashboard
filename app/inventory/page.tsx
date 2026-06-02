@@ -240,13 +240,13 @@ export default async function InventoryPage() {
   );
 }
 
-function Th({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Th({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
   return (
     <th scope="col" className={`px-3 py-2 text-left text-xs font-semibold uppercase tracking-wider text-gray-500 ${className}`}>
       {children}
     </th>
   );
 }
-function Td({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+function Td({ children, className = "" }: { children?: React.ReactNode; className?: string }) {
   return <td className={`whitespace-nowrap px-3 py-2 text-sm ${className}`}>{children}</td>;
 }
