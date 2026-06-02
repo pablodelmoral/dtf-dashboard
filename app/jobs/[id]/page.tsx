@@ -11,7 +11,7 @@ import type {
 } from "@/lib/types";
 
 interface PageProps {
-  params: Promise<{ id: string }>;
+  params: { id: string };
 }
 
 function currency(n: number | null | undefined) {
@@ -28,7 +28,7 @@ function dateTime(s: string | null) {
 }
 
 export default async function JobDetailPage({ params }: PageProps) {
-  const { id } = await params;
+  const { id } = params;
   const supabase = createClient();
 
   const { data: jobData } = await supabase
